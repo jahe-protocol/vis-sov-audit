@@ -4,6 +4,10 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-green.svg)](#quick-start)
 [![Scope](https://img.shields.io/badge/Scope-Verification%20Package%20Only-orange.svg)](#scope-boundary)
 
+- **Official Website (Global)**: https://jahe-protocol.github.io/
+- **官方中文直达 (Chinese)**: https://jahe-protocol.github.io/?lang=zh
+- **Architecture Status**: Companion open-source verifier for the **JAHE** patent-pending zero-original-image visual compliance stack (filed Dec 2026).
+
 > **针对欧盟（EU AI Act / GDPR）、中国（PIPL / 数据安全法 / 数据资产入表）与美国（BIPA / CCPA-CPRA / NIST AI RMF）不同法律要求，5 分钟在本地跑出视觉脱敏、转码、特征切分与生成式匿名化管线的技术合规验证报告。**
 > **A pure local technical verification package mapping codec, transcoding, side-channel, and generative-anonymization measurements directly to EU, China, and US statutory requirements.**
 
