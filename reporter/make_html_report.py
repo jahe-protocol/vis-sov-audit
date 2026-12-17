@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Single-Page Executive HTML Red-Team Compliance Report Generator.
-Produces 《视频流隐私合规红队体检报告.html》 with Red/Yellow/Green traffic-light
-alerts, structured evidence tables, and print/PDF-ready layout for CTO & Legal review.
+Single-Page Legal & Technical Compliance Verification Report Generator.
+Produces a neutral, audit-grade HTML verification report mapped to statutory clauses
+(EU GDPR/AI Act, China PIPL/Data Assetization, US BIPA/CPRA) for CTO / Legal / Auditor review.
 """
 from __future__ import annotations
 
@@ -35,10 +35,7 @@ def _aggregate_status(results: list[dict[str, Any]]) -> str:
 def _format_metrics_rows(metrics: dict[str, Any]) -> str:
     rows = []
     for k, v in metrics.items():
-        if isinstance(v, list):
-            val_str = json.dumps(v, ensure_ascii=False)
-        else:
-            val_str = str(v)
+        val_str = json.dumps(v, ensure_ascii=False) if isinstance(v, list) else str(v)
         rows.append(
             f"<tr><td class='m-key'>{html.escape(str(k))}</td>"
             f"<td class='m-val'><code>{html.escape(val_str)}</code></td></tr>"
@@ -50,8 +47,9 @@ def generate_html_report(
     results: list[dict[str, Any]],
     out_path: str | Path,
     target_label: str = "",
+    jurisdiction_name: str = "Global Multi-Jurisdiction Baseline (EU / CN / US)",
 ) -> Path:
-    """Render a self-contained single-page HTML compliance audit report."""
+    """Render a self-contained single-page HTML compliance verification report."""
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -64,6 +62,7 @@ def generate_html_report(
     n_grn = sum(1 for r in results if r.get("status") == "GREEN")
 
     cards_html = []
+    legal_rows_html = []
     for idx, res in enumerate(results, 1):
         st = res.get("status", "RED")
         badge_txt, color, bg = _status_badge(st)
@@ -71,23 +70,31 @@ def generate_html_report(
         probe_id = html.escape(str(res.get("probe", "")))
         summary = html.escape(str(res.get("summary", "")))
         inp = html.escape(str(res.get("input", "")))
+        legal_clause = html.escape(str(res.get("legal_clause", "See spec/JURISDICTION_PROFILES.md")))
         metrics_html = _format_metrics_rows(res.get("metrics", {}))
+
+        legal_rows_html.append(
+            f"<tr><td><code>{probe_id}</code></td>"
+            f"<td>{legal_clause}</td>"
+            f"<td><span class='badge-sm' style='color:{color};border:1px solid {color};background:{bg};'>{st}</span></td></tr>"
+        )
 
         cards_html.append(f"""
         <section class="probe-card" style="border-left: 5px solid {color};">
           <div class="card-header">
             <div>
-              <div class="probe-tag">PROBE #{idx} · {probe_id}</div>
+              <div class="probe-tag">VERIFICATION PROBE #{idx} · {probe_id}</div>
               <h3>{title}</h3>
             </div>
             <span class="badge" style="color:{color}; background:{bg}; border:1px solid {color};">{badge_txt}</span>
           </div>
+          <div class="legal-line">Statutory / Regulatory Mapping: <strong>{legal_clause}</strong></div>
           <div class="summary-banner" style="background:{bg}; border:1px solid {color}40; color:#f8fafc;">
             <code>{summary}</code>
           </div>
           <div class="meta-line">Target Input: <code>{inp}</code></div>
           <table class="metrics-table">
-            <thead><tr><th>Audit Metric</th><th>Measured Value</th></tr></thead>
+            <thead><tr><th>Verification Metric</th><th>Measured Value</th></tr></thead>
             <tbody>
               {metrics_html}
             </tbody>
@@ -102,7 +109,7 @@ def generate_html_report(
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>视频流隐私合规红队体检报告 · vis-sov-audit</title>
+<title>视频流隐私合规验证报告 · vis-sov-audit</title>
 <style>
   :root {{
     --bg: #0b1120;
@@ -123,8 +130,8 @@ def generate_html_report(
   }}
   .container {{ max-width: 1080px; margin: 0 auto; }}
   header {{
-    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-    border: 1px solid #312e81;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid #334155;
     border-radius: 14px;
     padding: 26px 30px;
     margin-bottom: 22px;
@@ -160,7 +167,7 @@ def generate_html_report(
   }}
   .kpi-num {{ font-size: 28px; font-weight: 800; }}
   .kpi-lbl {{ font-size: 12px; color: var(--muted); margin-top: 4px; }}
-  .probe-card {{
+  .probe-card, .legal-box {{
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -173,10 +180,10 @@ def generate_html_report(
     align-items: flex-start;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }}
   .probe-tag {{ font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }}
-  .probe-card h3 {{ margin: 3px 0 0; font-size: 18px; color: #f9fafb; }}
+  .probe-card h3, .legal-box h3 {{ margin: 3px 0 0; font-size: 18px; color: #f9fafb; }}
   .badge {{
     font-size: 12px;
     font-weight: 700;
@@ -184,6 +191,13 @@ def generate_html_report(
     border-radius: 999px;
     white-space: nowrap;
   }}
+  .badge-sm {{
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }}
+  .legal-line {{ font-size: 12.5px; color: #cbd5e1; margin-bottom: 10px; }}
   .summary-banner {{
     padding: 11px 14px;
     border-radius: 8px;
@@ -206,15 +220,6 @@ def generate_html_report(
   .metrics-table th {{ color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; }}
   .m-key {{ color: #cbd5e1; width: 38%; }}
   .m-val {{ color: #f8fafc; word-break: break-all; }}
-  .cta-box {{
-    background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
-    border: 1px solid #10b98160;
-    border-radius: 12px;
-    padding: 20px 24px;
-    margin-top: 24px;
-  }}
-  .cta-box h3 {{ margin: 0 0 8px; color: #6ee7b7; font-size: 16px; }}
-  .cta-box p {{ margin: 4px 0; font-size: 13px; color: #d1fae5; }}
   details {{
     margin-top: 20px;
     background: var(--panel);
@@ -227,8 +232,8 @@ def generate_html_report(
   footer {{ margin-top: 26px; text-align: center; font-size: 12px; color: var(--muted); }}
   @media print {{
     body {{ background: #ffffff; color: #111827; padding: 10px; }}
-    .probe-card, .kpi, header {{ border-color: #cbd5e1; background: #ffffff; color: #111827; }}
-    .probe-card h3, h1, .m-val {{ color: #111827; }}
+    .probe-card, .legal-box, .kpi, header {{ border-color: #cbd5e1; background: #ffffff; color: #111827; }}
+    .probe-card h3, .legal-box h3, h1, .m-val {{ color: #111827; }}
     .m-key {{ color: #334155; }}
   }}
 </style>
@@ -237,14 +242,15 @@ def generate_html_report(
 <div class="container">
   <header>
     <div>
-      <div class="brand">vis-sov-audit · Apache-2.0 Open Compliance Red-Team CLI</div>
-      <h1>视频流隐私合规红队体检报告</h1>
+      <div class="brand">vis-sov-audit · Apache-2.0 Multi-Jurisdiction Compliance Verification Package</div>
+      <h1>视频流隐私合规技术验证报告</h1>
       <div class="subtitle">
-        Generated: {now_str} &nbsp;|&nbsp; Target: {html.escape(target_label or 'Multi-Probe Audit Suite')}
+        Jurisdiction Profile: <strong>{html.escape(jurisdiction_name)}</strong><br/>
+        Generated: {now_str} &nbsp;|&nbsp; Target: {html.escape(target_label or 'Multi-Probe Verification Suite')}
       </div>
     </div>
     <div class="verdict-box">
-      <div class="verdict-label">Overall Compliance Verdict</div>
+      <div class="verdict-label">Overall Verification Verdict</div>
       <div class="verdict-value">{ov_label}</div>
     </div>
   </header>
@@ -256,23 +262,25 @@ def generate_html_report(
     <div class="kpi"><div class="kpi-num" style="color:#10b981;">{n_grn}</div><div class="kpi-lbl">Passed / 合规绿灯</div></div>
   </div>
 
+  <section class="legal-box">
+    <h3>法域与合规条款映射总览 / Statutory & Regulatory Clause Mapping</h3>
+    <table class="metrics-table" style="margin-top:12px;">
+      <thead><tr><th>Probe</th><th>Mapped Legal / Regulatory Requirement</th><th>Verdict</th></tr></thead>
+      <tbody>
+        {''.join(legal_rows_html)}
+      </tbody>
+    </table>
+  </section>
+
   {''.join(cards_html)}
 
-  <div class="cta-box">
-    <h3>合规修复路径参考 / Remediation Reference (Closed-Source Enterprise Core)</h3>
-    <p>• <strong>DPB 跨帧污染阻断 (P4)</strong>：压缩域熵解码层正向阻断（<code>skip_idct</code> 提速 6.89×），DPB 泄密降至 <code>0.0%</code>，码率增幅仅 <code>+1.27%~+4.26%</code>。</p>
-    <p>• <strong>跨转码抗有损总闸与双向侧信道闭环 (P2/P3)</strong>：BCH/RS 纠错码协议包（752 B）跨 H.264/H.265/AV1 存活 <code>100.0%</code>，发端清零 + 收端反向审计将侧信道 AUC 归零至 <code>0.500</code>。</p>
-    <p>• <strong>生成式清晰换脸零知识盲验 (P6)</strong>：928 B Ed25519 Pedersen + 32D Bulletproofs IPA 零原图身份排斥证明（45.36 ms），柯西-施瓦茨防掉包联锁（<code>delta &lt;= 0.57</code>）。</p>
-    <p>• <strong>端云特征无槽位解耦网关 (P1/P5)</strong>：0-Byte 占位槽位，260 B 报文（省流 94.31%），单样本审计 <code>0.0094 ms</code>。</p>
-  </div>
-
   <details>
-    <summary>展开完整机器可读 JSON 审计证据 / Raw JSON Evidence</summary>
+    <summary>展开完整机器可读 JSON 验证证据 / Raw JSON Verification Evidence</summary>
     <pre>{raw_json_str}</pre>
   </details>
 
   <footer>
-    Generated locally by <strong>vis-sov-audit</strong> (Apache-2.0). Zero data uploaded. Safe to forward to CTO / Legal / Data Exchange Auditors.
+    Generated locally by <strong>vis-sov-audit</strong> (Apache-2.0). Pure technical verification package — zero data uploaded.
   </footer>
 </div>
 </body>

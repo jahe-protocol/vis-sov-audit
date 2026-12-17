@@ -58,14 +58,22 @@ class TestVisSovAuditProbes(unittest.TestCase):
 
     def test_html_report_generation(self) -> None:
         r1 = run_probe_dpb_leak(self.factory_mp4)
+        r1["legal_clause"] = "PIPL Art. 51/73"
         r2 = run_probe_sidechannel(self.side_npz, array_key="X_zeroed")
+        r2["legal_clause"] = "GDPR Recital 26"
         with tempfile.TemporaryDirectory() as td:
             out_html = Path(td) / "report.html"
-            generate_html_report([r1, r2], out_html, target_label="smoke-test")
+            generate_html_report([r1, r2], out_html, target_label="smoke-test", jurisdiction_name="EU + CN")
             content = out_html.read_text(encoding="utf-8")
-            self.assertIn("视频流隐私合规红队体检报告", content)
+            self.assertIn("视频流隐私合规技术验证报告", content)
             self.assertIn("probe_dpb_leak", content)
-            self.assertIn("probe_sidechannel", content)
+            self.assertIn("PIPL Art. 51/73", content)
+
+    def test_jurisdiction_profiles_defined(self) -> None:
+        from cli import JURISDICTION_PROFILES
+        for key in ("eu", "cn", "us", "all"):
+            self.assertIn(key, JURISDICTION_PROFILES)
+            self.assertGreaterEqual(len(JURISDICTION_PROFILES[key]["probes"]), 3)
 
 
 if __name__ == "__main__":
