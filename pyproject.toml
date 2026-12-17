@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vis-sov-audit"
+version = "0.1.0"
+description = "Open-source Visual Privacy & Compliance Red-Team Audit CLI (Detection Probes Only)"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "scikit-learn>=1.3",
+    "av>=12.0",
+    "Pillow>=10.0",
+]
+
+[project.scripts]
+vis-audit = "cli:main"

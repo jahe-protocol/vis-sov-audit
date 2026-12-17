@@ -1,0 +1,19 @@
+{
+  "description": "100% synthetic side-by-side virtual avatar (Original ID-A vs. Honest Generative Swap ID-B)",
+  "width": 640,
+  "height": 480,
+  "fps": 30,
+  "n_frames": 30,
+  "original_roi": [
+    80,
+    112,
+    256,
+    336
+  ],
+  "swapped_roi": [
+    384,
+    112,
+    560,
+    336
+  ]
+}
