@@ -6,7 +6,7 @@
 
 - **Official Website (Global)**: https://jahe-protocol.github.io/
 - **官方中文直达 (Chinese)**: https://jahe-protocol.github.io/?lang=zh
-- **Architecture Status**: Companion open-source verifier for the **JAHE** patent-pending zero-original-image visual compliance stack (filed Dec 2026).
+- **Architecture Status**: Companion open-source verifier for the **JAHE** patent-pending zero-original-image visual compliance stack (7 CNIPA invention applications filed `2026-12-17`: `CN2026120653554`, `CN202612065354X`, `CN2026120653535`, `CN2026120653465`, `CN2026120653501`, `CN2026120653499`, `CN2026120653484`).
 
 > **针对欧盟（EU AI Act / GDPR）、中国（PIPL / 数据安全法 / 数据资产入表）与美国（BIPA / CCPA-CPRA / NIST AI RMF）不同法律要求，5 分钟在本地跑出视觉脱敏、转码、特征切分与生成式匿名化管线的技术合规验证报告。**
 > **A pure local technical verification package mapping codec, transcoding, side-channel, and generative-anonymization measurements directly to EU, China, and US statutory requirements.**
